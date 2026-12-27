@@ -83,6 +83,7 @@ tasks.register("syncAndroidAssets", Copy) {
     }
     from("../../LICENSE")
     from("../../PRIVACY.md")
+    from("../../DISCLAIMER.md")
     into("src/main/assets")
 }
 

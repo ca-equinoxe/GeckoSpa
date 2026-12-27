@@ -178,6 +178,22 @@ table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); position: sticky; top: 0; background: var(--card); }
 
+.disclaimer {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #1a140c;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.disclaimer h2 {
+  margin-bottom: 8px;
+  color: var(--warn);
+  font-size: 0.95rem;
+}
+
 @media (min-width: 700px) {
   .grid { grid-template-columns: 1fr 1fr; }
 }

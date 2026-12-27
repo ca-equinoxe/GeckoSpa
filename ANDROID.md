@@ -40,8 +40,12 @@ Suggested listing text:
 
 - Title: GeckoSpa
 - Short description: Local control for a Gecko in.touch 2 spa
-- Full description: Control water temperature, pumps, lights, water care, and maintenance reminders for a Gecko Alliance in.touch 2 spa. The phone talks to the spa on your Wi-Fi network. No cloud account is required.
+- Full description: Control water temperature, pumps, lights, water care, and maintenance reminders for a Gecko Alliance in.touch 2 spa. The phone talks to the spa on your Wi-Fi network. No cloud account is required. This app can control high-voltage spa equipment. Use is at the operator's own risk.
 
 Package name: `org.geckospa.controller`
 
 The app is not published until you upload it in Play Console.
+
+## Safety
+
+The Android app can control high-voltage spa equipment, including pumps, heaters, blowers, and lights. Use is at the operator's own risk. The operator assumes full risk for any failure to perform, damage, loss of life, injury, or destruction of property. Read [DISCLAIMER.md](DISCLAIMER.md) before installing or publishing the app.

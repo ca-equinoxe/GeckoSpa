@@ -64,4 +64,12 @@ This project was created to control a privately owned spa on a local network. Th
 
 ## Disclaimer
 
-Use of this app is at the user's own risk. The software is provided as-is, without warranty of any kind. The user is responsible for safe spa operation, network security, and compliance with applicable laws and the spa manufacturer's instructions. Do not rely on this software as the only safeguard for water temperature, equipment, or freeze protection.
+This software can control spa equipment connected to high-voltage electrical systems, including pumps, blowers, heaters, lights, and related pack outputs. Incorrect commands, lost communication, delayed alerts, software defects, network failures, or unexpected pack behavior can cause equipment damage, water damage, fire, electric shock, scalding, freezing, injury, or death.
+
+Use of this app is at the operator's own risk. The operator assumes full responsibility for installation, configuration, supervision, and every command sent to the spa. The operator assumes full risk for any failure of the software to perform, including failure to control equipment, failure to report status, and failure to deliver an alert.
+
+The software is provided as-is, without warranty of any kind, express or implied, including merchantability, fitness for a particular purpose, and non-infringement. To the fullest extent permitted by law, the authors, copyright holders, contributors, and publishers are not liable for any claim, damage, loss, injury, death, destruction of property, or other harm arising from use of this software.
+
+Do not rely on this software as the only safeguard for water temperature, equipment protection, freeze protection, or personal safety. Follow the spa manufacturer's instructions, keep required electrical protection and GFCI devices in place, and comply with applicable laws and codes.
+
+The complete terms are in [DISCLAIMER.md](DISCLAIMER.md). Installing, running, or distributing GeckoSpa means the operator has read and accepted that disclaimer.
