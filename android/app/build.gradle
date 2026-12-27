@@ -1,0 +1,106 @@
+plugins {
+    id("com.android.application")
+    id("com.chaquo.python")
+}
+
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
+android {
+    namespace "org.geckospa.controller"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "org.geckospa.controller"
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+        ndk {
+            abiFilters "arm64-v8a", "x86_64"
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile rootProject.file(keystoreProperties["storeFile"])
+                storePassword keystoreProperties["storePassword"]
+                keyAlias keystoreProperties["keyAlias"]
+                keyPassword keystoreProperties["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+        buildPython(System.getenv("CHAQUOPY_PYTHON") ?: "python3.13")
+        pip {
+            install("geckolib==1.0.20")
+            install("aiohttp==3.10.10")
+        }
+        extractPackages("geckolib")
+        extractPackages("app")
+    }
+    sourceSets {
+        getByName("main") {
+            srcDir("src/main/python")
+        }
+    }
+}
+
+tasks.register("syncPythonSources", Copy) {
+    from("../../app") {
+        include("*.py")
+        into("app")
+    }
+    from("../../static") {
+        into("static")
+    }
+    into("src/main/python")
+}
+
+tasks.register("syncAndroidAssets", Copy) {
+    from("../../static") {
+        into("static")
+    }
+    from("../../LICENSE")
+    from("../../PRIVACY.md")
+    into("src/main/assets")
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("syncPythonSources", "syncAndroidAssets")
+}
+
+tasks.configureEach { task ->
+    if (task.name != "syncPythonSources" && task.name.toLowerCase().contains("python")) {
+        task.dependsOn("syncPythonSources")
+    }
+    if (task.name != "syncAndroidAssets" && (task.name.toLowerCase().contains("assets") || task.name.toLowerCase().contains("python"))) {
+        task.dependsOn("syncAndroidAssets")
+    }
+}
+
+dependencies {
+    implementation("androidx.appcompat:appcompat:1.7.1")
+    implementation("androidx.activity:activity:1.10.1")
+    implementation("androidx.webkit:webkit:1.14.0")
+}

@@ -1,0 +1,17 @@
+{
+  "name": "GeckoSpa",
+  "short_name": "GeckoSpa",
+  "description": "Local control for a Gecko in.touch 2 spa",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#071018",
+  "theme_color": "#071018",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

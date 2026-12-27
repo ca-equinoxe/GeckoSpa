@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071018">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>GeckoSpa</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">in.touch 2</p>
+      <h1>GeckoSpa</h1>
+    </div>
+    <div class="status-cluster">
+      <span id="connection-badge" class="badge offline">Offline</span>
+      <span id="rf-badge" class="badge muted">RF —</span>
+      <span id="net-badge" class="badge muted">No address</span>
+      <button id="rescan-button" class="button" type="button">Reconnect</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="banner" class="banner" hidden></p>
+
+    <section class="card temp-card" aria-labelledby="temp-heading">
+      <div class="card-head">
+        <h2 id="temp-heading">Water</h2>
+        <span id="heater-pill" class="pill">Heater idle</span>
+      </div>
+      <p id="current-temp" class="hero-temp">—</p>
+      <p id="temp-note" class="muted">Waiting for the spa</p>
+      <div class="setpoint-row">
+        <button id="temp-down" class="step" type="button" aria-label="Lower setpoint">−</button>
+        <div class="setpoint">
+          <span class="muted">Setpoint</span>
+          <strong id="setpoint-temp">—</strong>
+        </div>
+        <button id="temp-up" class="step" type="button" aria-label="Raise setpoint">+</button>
+      </div>
+      <div id="presets" class="preset-row"></div>
+    </section>
+
+    <section class="card" aria-labelledby="controls-heading">
+      <div class="card-head">
+        <h2 id="controls-heading">Spa equipment</h2>
+        <button id="all-off" class="button danger" type="button">All off</button>
+      </div>
+      <div id="controls" class="grid"></div>
+      <p id="controls-empty" class="muted">Equipment appears here after the spa connects.</p>
+    </section>
+
+    <section class="card" aria-labelledby="sensors-heading">
+      <div class="card-head">
+        <h2 id="sensors-heading">Sensors</h2>
+      </div>
+      <div id="sensors" class="sensor-list"></div>
+      <p id="sensors-empty" class="muted">Sensors appear here after the spa connects.</p>
+    </section>
+
+    <section class="card" aria-labelledby="care-heading">
+      <div class="card-head">
+        <h2 id="care-heading">Water care</h2>
+        <span id="filter-pill" class="pill">Filter —</span>
+      </div>
+      <div id="watercare-modes" class="mode-list"></div>
+      <p id="watercare-copy" class="muted">Modes come from the connected pack.</p>
+      <div id="schedules" class="schedule-list"></div>
+      <div class="card-head maintenance-head">
+        <h3>Maintenance</h3>
+        <button id="reset-reminders" class="button" type="button">Reset all</button>
+      </div>
+      <div id="reminders" class="reminder-list"></div>
+    </section>
+
+    <details class="card drawer">
+      <summary>Engineering and telemetry</summary>
+      <dl id="telemetry" class="telemetry"></dl>
+      <p id="error-line" class="fault">No active faults</p>
+      <label class="search-label" for="register-search">Pack registers</label>
+      <input id="register-search" class="search" type="search" placeholder="Search registers" autocomplete="off">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Key</th><th>Value</th><th>Type</th></tr>
+          </thead>
+          <tbody id="register-body"></tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
