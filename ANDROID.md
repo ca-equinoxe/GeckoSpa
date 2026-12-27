@@ -48,4 +48,6 @@ The app is not published until you upload it in Play Console.
 
 ## Safety
 
-The Android app can control high-voltage spa equipment, including pumps, heaters, blowers, and lights. Use is at the operator's own risk. The operator assumes full risk for any failure to perform, damage, loss of life, injury, or destruction of property. Read [DISCLAIMER.md](DISCLAIMER.md) before installing or publishing the app.
+The Android app can control high-voltage spa equipment, including pumps, heaters, blowers, and lights. Use is at the operator's own risk. The operator assumes full risk for any failure to perform, damage, loss of life, injury, or destruction of property.
+
+The app must not be installed or used unless the operator has read [DISCLAIMER.md](DISCLAIMER.md) and accepts every term in it. If the operator does not accept the disclaimer, the operator must not install or use the app.

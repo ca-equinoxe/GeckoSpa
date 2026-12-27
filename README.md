@@ -2,6 +2,8 @@
 
 Local web controller for a Gecko Alliance in.touch 2 spa. The server talks to the spa on the LAN over UDP port 10022. It does not use the Gecko cloud.
 
+Do not install or use GeckoSpa unless you accept the [disclaimer](DISCLAIMER.md). If you do not accept those terms, you must not use this software.
+
 ## Run
 
 ```bash
@@ -72,4 +74,4 @@ The software is provided as-is, without warranty of any kind, express or implied
 
 Do not rely on this software as the only safeguard for water temperature, equipment protection, freeze protection, or personal safety. Follow the spa manufacturer's instructions, keep required electrical protection and GFCI devices in place, and comply with applicable laws and codes.
 
-The complete terms are in [DISCLAIMER.md](DISCLAIMER.md). Installing, running, or distributing GeckoSpa means the operator has read and accepted that disclaimer.
+The complete terms are in [DISCLAIMER.md](DISCLAIMER.md). GeckoSpa must not be used unless the operator has read that disclaimer and accepts every term in it. If the operator does not accept the disclaimer, the operator is not authorized to install, run, or distribute the software and must not allow anyone else to use it.
