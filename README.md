@@ -38,3 +38,30 @@ If the Wi-Fi or RF link drops, the server reconnects with exponential backoff. R
 The Play Store build is a standalone phone app. It runs the controller on the device and talks to the spa on the local Wi-Fi network. See [ANDROID.md](ANDROID.md).
 
 This project uses geckolib, which is GPLv3. The license text is in [LICENSE](LICENSE).
+
+## Attribution
+
+The GeckoSpa application code in this repository was written by Grok 4.7.
+
+This project is an unofficial local controller. Gecko, Gecko Alliance, and in.touch are trademarks of their respective owners. GeckoSpa is not affiliated with, endorsed by, or sponsored by Gecko Alliance.
+
+## Open source components
+
+GeckoSpa is built on these open source projects:
+
+- [geckolib](https://github.com/gazoodle/geckolib) by Gazoodle, GPLv3, for in.touch 2 discovery and spa communication
+- [FastAPI](https://github.com/fastapi/fastapi), [Starlette](https://github.com/encode/starlette), [Uvicorn](https://uvicorn.dev/), [Pydantic](https://github.com/pydantic/pydantic), and [websockets](https://github.com/python-websockets/websockets) for the Linux web server
+- [aiohttp](https://github.com/aio-libs/aiohttp) for the Android on-device server
+- [Chaquopy](https://chaquo.com/chaquopy/) for running Python on Android
+- [AndroidX AppCompat](https://developer.android.com/jetpack/androidx), AndroidX Activity, AndroidX WebKit, and AndroidX Core for the Android app
+- Python, the Android SDK, Gradle, and the other libraries those projects depend on
+
+Each of those projects remains under its own license. Credit for that work belongs to its authors.
+
+## Intellectual property
+
+This project was created to control a privately owned spa on a local network. There was no intention to violate anyone's intellectual property, trademarks, or other rights. If you believe any material in this repository infringes your rights, please open an issue so it can be reviewed and corrected.
+
+## Disclaimer
+
+Use of this app is at the user's own risk. The software is provided as-is, without warranty of any kind. The user is responsible for safe spa operation, network security, and compliance with applicable laws and the spa manufacturer's instructions. Do not rely on this software as the only safeguard for water temperature, equipment, or freeze protection.
