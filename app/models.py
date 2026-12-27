@@ -118,6 +118,28 @@ class WaterCareState(DumpMixin):
 
 
 @dataclass
+class PackSetting(DumpMixin):
+    id: str
+    name: str
+    group: str
+    kind: str
+    value: Any = None
+    writable: bool = False
+    options: list[str] = field(default_factory=list)
+    labels: dict[str, str] = field(default_factory=dict)
+    minimum: float | None = None
+    maximum: float | None = None
+    step: float | None = None
+    unit: str | None = None
+
+
+@dataclass
+class PackSettingsState(DumpMixin):
+    available: bool = False
+    items: list[PackSetting] = field(default_factory=list)
+
+
+@dataclass
 class RegisterValue(DumpMixin):
     key: str
     tag: str
@@ -152,6 +174,7 @@ class SpaSnapshot(DumpMixin):
     switches: list[AccessoryState] = field(default_factory=list)
     water_care: WaterCareState = field(default_factory=WaterCareState)
     reminders: list[ReminderState] = field(default_factory=list)
+    settings: PackSettingsState = field(default_factory=PackSettingsState)
     diagnostics: DiagnosticsState = field(default_factory=DiagnosticsState)
 
 
@@ -195,6 +218,12 @@ class WaterCareScheduleCommand:
 @dataclass
 class ReminderCommand:
     action: Literal["reset"] = "reset"
+
+
+@dataclass
+class SettingCommand:
+    id: str
+    value: Any
 
 
 @dataclass

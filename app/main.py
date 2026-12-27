@@ -17,6 +17,7 @@ from app.models import (
     CommandResult,
     LightCommand,
     ReminderCommand,
+    SettingCommand,
     SpaSnapshot,
     TemperatureCommand,
     WaterCareCommand,
@@ -243,6 +244,16 @@ async def modify_watercare_schedule(request: Request) -> dict[str, Any]:
     except Exception as error:
         raise _http_error(error) from error
     return _command_result("Water care schedule updated", state)
+
+
+@app.post("/api/settings")
+async def set_setting(request: Request) -> dict[str, Any]:
+    try:
+        command = parse_payload(SettingCommand, await _json_body(request))
+        state = await manager.set_setting(command.id, command.value)
+    except Exception as error:
+        raise _http_error(error) from error
+    return _command_result("Setting updated", state)
 
 
 @app.post("/api/reminders/reset-all")

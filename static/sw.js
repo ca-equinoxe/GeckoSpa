@@ -1,4 +1,4 @@
-const CACHE = "geckospa-shell-v6";
+const CACHE = "geckospa-shell-v7";
 const SHELL = ["/", "/static/styles.css", "/static/app.js", "/static/icon.svg", "/manifest.json"];
 
 self.addEventListener("install", (event) => {

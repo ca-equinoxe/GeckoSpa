@@ -16,6 +16,7 @@ from app.models import (
     CommandResult,
     LightCommand,
     ReminderCommand,
+    SettingCommand,
     TemperatureCommand,
     WaterCareCommand,
     WaterCareScheduleCommand,
@@ -118,6 +119,7 @@ async def _startup(port: int) -> None:
     app.router.add_post("/api/light/{light_id}", _set_light)
     app.router.add_post("/api/watercare", _set_watercare)
     app.router.add_post("/api/watercare/schedule", _modify_watercare_schedule)
+    app.router.add_post("/api/settings", _set_setting)
     app.router.add_post("/api/reminders/reset-all", _reset_all_reminders)
     app.router.add_post("/api/reminders/{reminder_id}", _reset_reminder)
     app.router.add_post("/api/all-off", _all_off)
@@ -292,6 +294,15 @@ async def _modify_watercare_schedule(request: web.Request) -> web.Response:
     except Exception as error:
         return _map_error(error)
     return _result("Water care schedule updated", state)
+
+
+async def _set_setting(request: web.Request) -> web.Response:
+    try:
+        command = parse_payload(SettingCommand, await _read_json(request))
+        state = await _require_manager().set_setting(command.id, command.value)
+    except Exception as error:
+        return _map_error(error)
+    return _result("Setting updated", state)
 
 
 async def _reset_all_reminders(_request: web.Request) -> web.Response:

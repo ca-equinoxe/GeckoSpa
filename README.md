@@ -29,7 +29,9 @@ SPA_IP=192.168.1.50 SPA_MAC=00:11:22:33:44:55 .venv/bin/uvicorn app.main:app --h
 
 ## What the page controls
 
-The page reads the connected pack and shows only the pumps, blower, waterfall, lights, switches, sensors, water-care modes, and reminders that pack exposes. Setpoint changes are checked against the pack minimum and maximum. All off turns off active pumps, blowers, and lights. Each water-care economy schedule can be edited for days and start/stop times. Each maintenance reminder can be reset to the Gecko default interval: 30 days to rinse the filter, 60 days to clean it, 90 days to change the water, and 730 days for the spa check-up.
+The page reads the connected pack and shows only the pumps, blower, waterfall, lights, switches, sensors, water-care modes, and reminders that pack exposes. Setpoint changes are checked against the pack minimum and maximum. The water card also shows the effective setpoint, which is the heat target after economy lowers it. All off turns off active pumps, blowers, and lights. Each water-care economy schedule can be edited for days and start/stop times. Each maintenance reminder can be reset to the Gecko default interval: 30 days to rinse the filter, 60 days to clean it, 90 days to change the water, and 730 days for the spa check-up.
+
+The Settings page writes pack configuration that geckolib exposes on the connected spa: temperature units, minimum and maximum setpoint, lock mode, filtration start/duration/frequency, ozone usage, pump and light timeouts, time format, and keypad backlight.
 
 If the Wi-Fi or RF link drops, the server reconnects with exponential backoff. Reconnect starts another discovery immediately.
 

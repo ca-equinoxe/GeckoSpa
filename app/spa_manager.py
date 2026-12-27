@@ -33,6 +33,8 @@ from app.models import (
     DiagnosticsState,
     HardwareInfo,
     LightState,
+    PackSetting,
+    PackSettingsState,
     RegisterValue,
     ReminderState,
     SensorState,
@@ -45,6 +47,142 @@ from app.models import (
 logger = logging.getLogger("geckospa.manager")
 
 Listener = Callable[[SpaSnapshot], Awaitable[None]]
+
+SETTING_SPECS: list[dict[str, Any]] = [
+    {
+        "id": "TempUnits",
+        "name": "Temperature units",
+        "group": "Water",
+        "kind": "enum",
+        "labels": {"F": "°F", "C": "°C"},
+    },
+    {
+        "id": "MinSetpointG",
+        "name": "Minimum setpoint",
+        "group": "Water",
+        "kind": "temperature",
+    },
+    {
+        "id": "MaxSetpointG",
+        "name": "Maximum setpoint",
+        "group": "Water",
+        "kind": "temperature",
+    },
+    {
+        "id": "LockMode",
+        "name": "Lock mode",
+        "group": "Access",
+        "kind": "enum",
+        "labels": {"UNLOCK": "Unlocked", "PARTIAL": "Partial lock", "FULL": "Full lock"},
+    },
+    {
+        "id": "FiltStart",
+        "name": "Filter start",
+        "group": "Filtration",
+        "kind": "time",
+    },
+    {
+        "id": "FiltDur",
+        "name": "Filter duration",
+        "group": "Filtration",
+        "kind": "time",
+    },
+    {
+        "id": "FiltDur2",
+        "name": "Second filter duration",
+        "group": "Filtration",
+        "kind": "time",
+    },
+    {
+        "id": "FiltFreq",
+        "name": "Filter cycles per day",
+        "group": "Filtration",
+        "kind": "number",
+        "minimum": 0,
+        "maximum": 24,
+        "step": 1,
+    },
+    {
+        "id": "O3Usage",
+        "name": "Ozone usage",
+        "group": "Filtration",
+        "kind": "enum",
+        "labels": {"Filter": "With filtration", "Always": "Always"},
+    },
+    {
+        "id": "PumpTimeOut",
+        "name": "Pump timeout",
+        "group": "Timeouts",
+        "kind": "number",
+        "minimum": 0,
+        "maximum": 255,
+        "step": 1,
+        "unit": "min",
+    },
+    {
+        "id": "LightTimeOut",
+        "name": "Light timeout",
+        "group": "Timeouts",
+        "kind": "number",
+        "minimum": 0,
+        "maximum": 255,
+        "step": 1,
+        "unit": "min",
+    },
+    {
+        "id": "L120TimeOut",
+        "name": "Light 2 timeout",
+        "group": "Timeouts",
+        "kind": "number",
+        "minimum": 0,
+        "maximum": 255,
+        "step": 1,
+        "unit": "min",
+    },
+    {
+        "id": "AuxTimeOut",
+        "name": "Aux timeout",
+        "group": "Timeouts",
+        "kind": "number",
+        "minimum": 0,
+        "maximum": 255,
+        "step": 1,
+        "unit": "min",
+    },
+    {
+        "id": "WaterfallTimeOut",
+        "name": "Waterfall timeout",
+        "group": "Timeouts",
+        "kind": "number",
+        "minimum": 0,
+        "maximum": 255,
+        "step": 1,
+        "unit": "min",
+    },
+    {
+        "id": "TimeFormat",
+        "name": "Time format",
+        "group": "Display",
+        "kind": "enum",
+        "labels": {"AmPm": "12-hour", "24h": "24-hour", "NA": "Pack default"},
+    },
+    {
+        "id": "KeypadBacklightColor",
+        "name": "Keypad backlight",
+        "group": "Display",
+        "kind": "enum",
+        "labels": {
+            "OFF": "Off",
+            "RED": "Red",
+            "GREEN": "Green",
+            "YELLOW": "Yellow",
+            "BLUE": "Blue",
+            "MAGENTA": "Magenta",
+            "CYAN": "Cyan",
+            "WHITE": "White",
+        },
+    },
+]
 
 WATERCARE_DESCRIPTIONS = {
     "Away From Home": "Keeps the water from freezing and runs only the filtration the pack requires while the spa is unused.",
@@ -244,6 +382,24 @@ class SpaManager:
                 f"Temperature {temperature} is outside the pack range {minimum} to {maximum}"
             )
         await heater.async_set_target_temperature(temperature)
+        self._schedule_notify()
+        return self.snapshot()
+
+    async def set_setting(self, setting_id: str, value: Any) -> SpaSnapshot:
+        facade = self._require_facade()
+        spec = next((item for item in SETTING_SPECS if item["id"] == setting_id), None)
+        if spec is None:
+            raise SpaCommandError(f"Setting {setting_id} is not supported")
+        accessor = facade.spa.accessors.get(setting_id)
+        if accessor is None:
+            raise SpaCommandError(f"This spa pack does not expose {spec['name']}")
+        if accessor.read_write is None:
+            raise SpaCommandError(f"{spec['name']} is read-only on this pack")
+        prepared = self._prepare_setting_value(facade, spec, accessor, value)
+        try:
+            await accessor.async_set_value(prepared)
+        except (AttributeError, TypeError, ValueError) as error:
+            raise SpaCommandError(str(error)) from error
         self._schedule_notify()
         return self.snapshot()
 
@@ -788,6 +944,7 @@ class SpaManager:
             switches=self._switches(facade),
             water_care=self._water_care(facade),
             reminders=self._reminders(facade),
+            settings=self._settings(facade),
             diagnostics=self._diagnostics(facade, retry_in),
             updated_at=datetime.now(tz=UTC).isoformat(),
         )
@@ -985,6 +1142,128 @@ class SpaManager:
                 )
             )
         return reminders
+
+    def _settings(self, facade: Any) -> PackSettingsState:
+        items: list[PackSetting] = []
+        accessors = getattr(facade.spa, "accessors", {})
+        heater = facade.water_heater
+        unit = heater.temperature_unit if heater.is_available else None
+        for spec in SETTING_SPECS:
+            accessor = accessors.get(spec["id"])
+            if accessor is None:
+                continue
+            options = [str(item) for item in (accessor.items or [])]
+            if spec["kind"] == "enum":
+                options = [item for item in options if item != "NA" or str(accessor.value) == "NA"]
+            minimum = spec.get("minimum")
+            maximum = spec.get("maximum")
+            if spec["kind"] == "temperature" and heater.is_available:
+                abs_min, abs_max = self._setpoint_bounds(facade)
+                minimum = abs_min
+                maximum = abs_max
+                if spec["id"] == "MinSetpointG" and "MaxSetpointG" in accessors:
+                    maximum = min(abs_max, float(accessors["MaxSetpointG"].value))
+                if spec["id"] == "MaxSetpointG" and "MinSetpointG" in accessors:
+                    minimum = max(abs_min, float(accessors["MinSetpointG"].value))
+            items.append(
+                PackSetting(
+                    id=spec["id"],
+                    name=spec["name"],
+                    group=spec["group"],
+                    kind=spec["kind"],
+                    value=_jsonable(accessor.value),
+                    writable=accessor.read_write is not None,
+                    options=options,
+                    labels=dict(spec.get("labels") or {}),
+                    minimum=None if minimum is None else float(minimum),
+                    maximum=None if maximum is None else float(maximum),
+                    step=None if spec.get("step") is None else float(spec["step"]),
+                    unit=unit if spec["kind"] == "temperature" else spec.get("unit"),
+                )
+            )
+        return PackSettingsState(available=bool(items), items=items)
+
+    def _prepare_setting_value(
+        self, facade: Any, spec: dict[str, Any], accessor: Any, value: Any
+    ) -> Any:
+        kind = spec["kind"]
+        if kind == "enum":
+            cleaned = str(value).strip()
+            options = [str(item) for item in (accessor.items or [])]
+            for option in options:
+                if option.lower() == cleaned.lower():
+                    return option
+            labels = spec.get("labels") or {}
+            for option, label in labels.items():
+                if str(label).lower() == cleaned.lower() and option in options:
+                    return option
+            raise SpaCommandError(
+                f"{spec['name']} must be one of: {', '.join(options)}"
+            )
+        if kind == "time":
+            text = str(value).strip()
+            parts = text.split(":")
+            if len(parts) != 2:
+                raise SpaCommandError(f"{spec['name']} must be a time like 12:00")
+            try:
+                hour = int(parts[0])
+                minute = int(parts[1])
+            except ValueError as error:
+                raise SpaCommandError(f"{spec['name']} must be a time like 12:00") from error
+            duration = "duration" in spec["name"].lower()
+            if duration:
+                if hour == 24 and minute == 0:
+                    return "24:00"
+                if not 0 <= hour <= 23 or not 0 <= minute <= 59:
+                    raise SpaCommandError(f"{spec['name']} must be a duration like 01:00")
+            elif not 0 <= hour <= 23 or not 0 <= minute <= 59:
+                raise SpaCommandError(f"{spec['name']} must be a valid time")
+            return f"{hour:02d}:{minute:02d}"
+        if kind == "number":
+            try:
+                number = int(value)
+            except (TypeError, ValueError) as error:
+                raise SpaCommandError(f"{spec['name']} must be a whole number") from error
+            minimum = spec.get("minimum")
+            maximum = spec.get("maximum")
+            if minimum is not None and number < minimum:
+                raise SpaCommandError(f"{spec['name']} must be at least {minimum}")
+            if maximum is not None and number > maximum:
+                raise SpaCommandError(f"{spec['name']} must be at most {maximum}")
+            return number
+        if kind == "temperature":
+            try:
+                temperature = float(value)
+            except (TypeError, ValueError) as error:
+                raise SpaCommandError(f"{spec['name']} must be a temperature") from error
+            accessors = facade.spa.accessors
+            minimum, maximum = self._setpoint_bounds(facade)
+            if spec["id"] == "MinSetpointG" and "MaxSetpointG" in accessors:
+                maximum = min(maximum, float(accessors["MaxSetpointG"].value))
+            if spec["id"] == "MaxSetpointG" and "MinSetpointG" in accessors:
+                minimum = max(minimum, float(accessors["MinSetpointG"].value))
+            if temperature < minimum or temperature > maximum:
+                raise SpaCommandError(
+                    f"{spec['name']} must be between {minimum} and {maximum}"
+                )
+            return temperature
+        raise SpaCommandError(f"{spec['name']} cannot be changed")
+
+    def _setpoint_bounds(self, facade: Any) -> tuple[float, float]:
+        heater = facade.water_heater
+        unit_code = "F"
+        if heater.is_available and "C" in str(heater.temperature_unit):
+            unit_code = "C"
+        if unit_code == "C":
+            floor, ceiling = 15.0, 40.0
+        else:
+            floor, ceiling = 59.0, 104.0
+        accessors = facade.spa.accessors
+        if "MinSetpointG" in accessors:
+            floor = min(floor, float(accessors["MinSetpointG"].value))
+        if "MaxSetpointG" in accessors:
+            ceiling = max(ceiling, float(accessors["MaxSetpointG"].value))
+        return floor, ceiling
 
     def _diagnostics(self, facade: Any, retry_in: float | None) -> DiagnosticsState:
         error_text = str(facade.error_sensor.state)

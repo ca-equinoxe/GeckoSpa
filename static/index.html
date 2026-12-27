@@ -24,9 +24,15 @@
     </div>
   </header>
 
+  <nav class="page-nav" aria-label="Pages">
+    <button id="nav-control" class="button active" type="button">Control</button>
+    <button id="nav-settings" class="button" type="button">Settings</button>
+  </nav>
+
   <main>
     <p id="banner" class="banner" hidden></p>
 
+    <div id="control-page">
     <section class="card temp-card" aria-labelledby="temp-heading">
       <div class="card-head">
         <h2 id="temp-heading">Water</h2>
@@ -39,6 +45,7 @@
         <div class="setpoint">
           <span class="muted">Setpoint</span>
           <strong id="setpoint-temp">—</strong>
+          <span id="effective-setpoint" class="muted">Effective setpoint —</span>
         </div>
         <button id="temp-up" class="step" type="button" aria-label="Raise setpoint">+</button>
       </div>
@@ -93,6 +100,18 @@
         </table>
       </div>
     </details>
+    </div>
+
+    <div id="settings-page" hidden>
+      <section class="card" aria-labelledby="settings-heading">
+        <div class="card-head">
+          <h2 id="settings-heading">Extended settings</h2>
+        </div>
+        <p class="muted">These write pack configuration for water, filtration, timeouts, lock mode, and the keypad. The page shows only the settings this spa exposes.</p>
+        <div id="settings-groups" class="settings-groups"></div>
+        <p id="settings-empty" class="muted">Settings appear here after the spa connects.</p>
+      </section>
+    </div>
 
     <aside class="disclaimer" aria-labelledby="disclaimer-heading">
       <h2 id="disclaimer-heading">Safety disclaimer</h2>

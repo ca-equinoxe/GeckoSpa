@@ -8,6 +8,7 @@ const state = {
   setpointTimer: null,
   registerQuery: "",
   editingSchedule: null,
+  page: "control",
 };
 
 const els = {
@@ -18,7 +19,14 @@ const els = {
   current: document.getElementById("current-temp"),
   note: document.getElementById("temp-note"),
   setpoint: document.getElementById("setpoint-temp"),
+  effective: document.getElementById("effective-setpoint"),
   heater: document.getElementById("heater-pill"),
+  controlPage: document.getElementById("control-page"),
+  settingsPage: document.getElementById("settings-page"),
+  settingsGroups: document.getElementById("settings-groups"),
+  settingsEmpty: document.getElementById("settings-empty"),
+  navControl: document.getElementById("nav-control"),
+  navSettings: document.getElementById("nav-settings"),
   presets: document.getElementById("presets"),
   controls: document.getElementById("controls"),
   controlsEmpty: document.getElementById("controls-empty"),
@@ -74,6 +82,9 @@ function render(snapshot) {
   els.current.textContent = temp.temperature_valid ? formatTemp(temp.current, unit) : "—";
   const shownSetpoint = state.pendingSetpoint ?? temp.setpoint;
   els.setpoint.textContent = formatTemp(shownSetpoint, unit);
+  els.effective.textContent = temp.real_setpoint == null
+    ? "Effective setpoint —"
+    : `Effective setpoint ${formatTemp(temp.real_setpoint, unit)}`;
   els.heater.textContent = temp.heating ? "Heater heating" : temp.cooling ? "Cooling" : `Heater ${temp.heater || "idle"}`;
   els.heater.className = temp.heating ? "pill heating" : "pill";
   if (!temp.available) {
@@ -87,6 +98,7 @@ function render(snapshot) {
   renderControls(snapshot);
   renderCare(snapshot);
   renderSensors(snapshot);
+  renderSettings(snapshot);
   renderTelemetry(snapshot);
 }
 
@@ -240,6 +252,100 @@ function renderCare(snapshot) {
     row.append(copy, reset);
     els.reminders.append(row);
   });
+}
+
+function settingLabel(setting, value) {
+  return (setting.labels && setting.labels[value]) || String(value);
+}
+
+function renderSettings(snapshot) {
+  const settings = snapshot.settings || {};
+  const items = settings.items || [];
+  const signature = JSON.stringify(items.map((item) => [item.id, item.value, item.writable]));
+  const editing = els.settingsGroups.contains(document.activeElement)
+    || els.settingsGroups.querySelector(".setting.dirty");
+  if (editing) return;
+  if (els.settingsGroups.dataset.signature === signature && els.settingsGroups.childElementCount) return;
+  els.settingsGroups.dataset.signature = signature;
+  els.settingsGroups.replaceChildren();
+  els.settingsEmpty.hidden = items.length > 0;
+  const groups = [];
+  items.forEach((setting) => {
+    if (!groups.includes(setting.group)) groups.push(setting.group);
+  });
+  groups.forEach((group) => {
+    const section = document.createElement("section");
+    section.className = "settings-group";
+    const heading = document.createElement("h3");
+    heading.textContent = group;
+    section.append(heading);
+    items.filter((setting) => setting.group === group).forEach((setting) => {
+      section.append(settingRow(setting));
+    });
+    els.settingsGroups.append(section);
+  });
+}
+
+function settingRow(setting) {
+  const row = document.createElement("div");
+  row.className = "setting";
+  const label = document.createElement("label");
+  label.textContent = setting.unit ? `${setting.name} (${setting.unit})` : setting.name;
+  const controls = document.createElement("div");
+  controls.className = "setting-row";
+  let input;
+  if (setting.kind === "enum") {
+    input = document.createElement("select");
+    (setting.options || []).forEach((option) => {
+      const item = document.createElement("option");
+      item.value = option;
+      item.textContent = settingLabel(setting, option);
+      input.append(item);
+    });
+    input.value = String(setting.value ?? "");
+  } else {
+    input = document.createElement("input");
+    if (setting.kind === "time") {
+      input.type = "time";
+      input.value = String(setting.value || "00:00");
+    } else {
+      input.type = "number";
+      input.step = setting.kind === "temperature" ? "0.5" : String(setting.step || 1);
+      if (setting.minimum != null) input.min = String(setting.minimum);
+      if (setting.maximum != null) input.max = String(setting.maximum);
+      input.value = setting.value == null ? "" : String(setting.value);
+    }
+  }
+  input.disabled = !setting.writable;
+  input.addEventListener("input", () => row.classList.add("dirty"));
+  input.addEventListener("change", () => row.classList.add("dirty"));
+  const save = document.createElement("button");
+  save.type = "button";
+  save.className = "button";
+  save.textContent = "Save";
+  save.disabled = !setting.writable;
+  save.addEventListener("click", () => {
+    const next = setting.kind === "number" || setting.kind === "temperature"
+      ? Number(input.value)
+      : input.value;
+    if (setting.id === "LockMode" && next === "FULL") {
+      if (!window.confirm("Full lock disables the spa keypad until it is unlocked.")) return;
+    }
+    row.classList.remove("dirty");
+    run(() => api("/api/settings", { id: setting.id, value: next }));
+  });
+  controls.append(input, save);
+  row.append(label, controls);
+  return row;
+}
+
+function showPage(page) {
+  state.page = page;
+  const settings = page === "settings";
+  els.controlPage.hidden = settings;
+  els.settingsPage.hidden = !settings;
+  els.navControl.classList.toggle("active", !settings);
+  els.navSettings.classList.toggle("active", settings);
 }
 
 function renderSensors(snapshot) {
@@ -534,6 +640,8 @@ function connectSocket() {
   });
 }
 
+els.navControl.addEventListener("click", () => showPage("control"));
+els.navSettings.addEventListener("click", () => showPage("settings"));
 document.getElementById("temp-down").addEventListener("click", () => nudge(-1));
 document.getElementById("temp-up").addEventListener("click", () => nudge(1));
 document.getElementById("all-off").addEventListener("click", () => run(() => api("/api/all-off", {})));
