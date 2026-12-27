@@ -25,19 +25,32 @@ Use of GeckoSpa is entirely at the operator's own risk. By installing, running, 
 - supervision of the spa while this software is in use
 - deciding whether the software is suitable for the installation
 - keeping children, guests, and unauthorized users away from spa controls
+- the security of every network, device, account, and credential used with this software
 - verifying water temperature, equipment state, and site conditions independently of this software
 
 The operator assumes full risk for any failure of the software to perform. That includes failure to start, failure to connect, failure to control equipment, failure to turn equipment off, failure to report an accurate temperature or status, failure to reconnect, failure to log an event, and failure to deliver an alert through Pushover, ntfy, the phone, the browser, or any other channel.
 
 ## No warranty
 
-THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. THE AUTHORS, COPYRIGHT HOLDERS, CONTRIBUTORS, AND PUBLISHERS DO NOT WARRANT THAT THE SOFTWARE WILL BE UNINTERRUPTED, ERROR-FREE, SECURE, ACCURATE, OR THAT ALERTS WILL ARRIVE IN TIME TO PREVENT HARM.
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. THE AUTHORS, COPYRIGHT HOLDERS, CONTRIBUTORS, AND PUBLISHERS DO NOT WARRANT THAT THE SOFTWARE WILL BE UNINTERRUPTED, ERROR-FREE, SECURE, ACCURATE, OR THAT ALERTS WILL ARRIVE IN TIME TO PREVENT HARM. NO ASSURANCE OF SECURE OPERATION IS EXPRESS OR IMPLIED.
 
 ## Limitation of liability
 
-TO THE FULLEST EXTENT PERMITTED BY LAW, THE AUTHORS, COPYRIGHT HOLDERS, CONTRIBUTORS, AND PUBLISHERS ARE NOT LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT, STRICT LIABILITY, OR OTHERWISE, ARISING FROM OR RELATED TO THE SOFTWARE OR ITS USE. THIS INCLUDES DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, AND PUNITIVE DAMAGES, AND ANY LOSS OF LIFE, PERSONAL INJURY, PROPERTY DAMAGE, WATER DAMAGE, FIRE, ELECTRICAL DAMAGE, EQUIPMENT FAILURE, DATA LOSS, LOST PROFITS, OR BUSINESS INTERRUPTION, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH HARM.
+TO THE FULLEST EXTENT PERMITTED BY LAW, THE AUTHORS, COPYRIGHT HOLDERS, CONTRIBUTORS, AND PUBLISHERS ARE NOT LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT, STRICT LIABILITY, OR OTHERWISE, ARISING FROM OR RELATED TO THE SOFTWARE OR ITS USE. THIS INCLUDES DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, AND PUNITIVE DAMAGES, AND ANY LOSS OF LIFE, PERSONAL INJURY, PROPERTY DAMAGE, WATER DAMAGE, FIRE, ELECTRICAL DAMAGE, EQUIPMENT FAILURE, DATA LOSS, UNAUTHORIZED ACCESS, NETWORK INTRUSION, INTERCEPTION OF SPA DATA OR COMMANDS, LOST PROFITS, OR BUSINESS INTERRUPTION, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH HARM.
 
 This disclaimer is intended to apply to the fullest extent permitted by the laws of Canada and by the laws of the province or territory where the operator uses the software. Some Canadian jurisdictions do not allow certain warranty exclusions or liability limits, including some limits on liability for personal injury. In those places, liability is limited to the maximum extent permitted by applicable law. Nothing in this disclaimer limits any right that cannot be limited under applicable Canadian law.
+
+## Network security
+
+The operator is entirely responsible for the security of every network, device, account, and credential used with GeckoSpa. That includes the Wi-Fi network, router, firewall, guest network, VPN, port forwarding, remote access, phones, computers, and any NAS or other host that runs the software.
+
+The authors, copyright holders, contributors, and publishers are not responsible for network security. They do not monitor, audit, or secure the operator's network. They do not provide a login, encryption of the local control interface, intrusion detection, or any other network-security service.
+
+No assurance of secure operation is express or implied. The software is not warranted to be secure, private, isolated, or resistant to unauthorized access. The local controller can listen on the operator's network without a password. Anyone who can reach that controller, the spa's Wi-Fi or RF link, or the operator's devices may be able to read spa status or send commands to high-voltage spa equipment.
+
+The operator is responsible for restricting who can join the network and who can reach the controller, keeping Wi-Fi, router, device, and account credentials confidential, deciding whether to expose the controller beyond the local network, protecting alert tokens, client identifiers, and other secrets, and detecting and responding to unauthorized access.
+
+Unauthorized access, interception, spoofing, packet injection, malware, a compromised device, an open or poorly secured Wi-Fi network, or any other network-security failure is entirely the operator's risk.
 
 ## Not a safety system
 
@@ -49,7 +62,7 @@ The software depends on the spa pack, in.touch 2 module, Wi-Fi network, phone or
 
 ## Indemnity
 
-The operator agrees to indemnify and hold harmless the authors, copyright holders, contributors, and publishers from any claim, loss, damage, or expense, including reasonable legal fees, arising from use of the software, control of spa equipment, or violation of law or third-party rights.
+The operator agrees to indemnify and hold harmless the authors, copyright holders, contributors, and publishers from any claim, loss, damage, or expense, including reasonable legal fees, arising from use of the software, control of spa equipment, the operator's network security, unauthorized access to the software or spa, or violation of law or third-party rights.
 
 ## Acceptance
 

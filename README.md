@@ -70,6 +70,8 @@ This software can control spa equipment connected to high-voltage electrical sys
 
 Use of this app is at the operator's own risk. The operator assumes full responsibility for installation, configuration, supervision, and every command sent to the spa. The operator assumes full risk for any failure of the software to perform, including failure to control equipment, failure to report status, and failure to deliver an alert.
 
+The operator is entirely responsible for network security, including the Wi-Fi network, router, devices, remote access, and who can reach the controller. The authors, copyright holders, contributors, and publishers are not responsible for network security. No assurance of secure operation is express or implied.
+
 The software is provided as-is, without warranty of any kind, express or implied, including merchantability, fitness for a particular purpose, and non-infringement. To the fullest extent permitted by law, the authors, copyright holders, contributors, and publishers are not liable for any claim, damage, loss, injury, death, destruction of property, or other harm arising from use of this software.
 
 Do not rely on this software as the only safeguard for water temperature, equipment protection, freeze protection, or personal safety. Follow the spa manufacturer's instructions, keep required electrical protection and GFCI devices in place, and comply with applicable laws and codes.
