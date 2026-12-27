@@ -18,6 +18,7 @@ from app.models import (
     ReminderCommand,
     TemperatureCommand,
     WaterCareCommand,
+    WaterCareScheduleCommand,
     parse_payload,
 )
 from app.paths import static_dir
@@ -116,6 +117,7 @@ async def _startup(port: int) -> None:
     app.router.add_post("/api/accessory/{accessory_id}", _set_accessory)
     app.router.add_post("/api/light/{light_id}", _set_light)
     app.router.add_post("/api/watercare", _set_watercare)
+    app.router.add_post("/api/watercare/schedule", _modify_watercare_schedule)
     app.router.add_post("/api/reminders/reset-all", _reset_all_reminders)
     app.router.add_post("/api/reminders/{reminder_id}", _reset_reminder)
     app.router.add_post("/api/all-off", _all_off)
@@ -188,16 +190,19 @@ def _result(detail: str, state: Any) -> web.Response:
     return web.json_response(CommandResult(ok=True, detail=detail, state=state).model_dump(mode="json"))
 
 
+_STATIC_HEADERS = {"Cache-Control": "no-cache"}
+
+
 async def _index(_request: web.Request) -> web.FileResponse:
-    return web.FileResponse(static_dir() / "index.html")
+    return web.FileResponse(static_dir() / "index.html", headers=_STATIC_HEADERS)
 
 
 async def _manifest(_request: web.Request) -> web.FileResponse:
-    return web.FileResponse(static_dir() / "manifest.json")
+    return web.FileResponse(static_dir() / "manifest.json", headers=_STATIC_HEADERS)
 
 
 async def _service_worker(_request: web.Request) -> web.FileResponse:
-    return web.FileResponse(static_dir() / "sw.js")
+    return web.FileResponse(static_dir() / "sw.js", headers=_STATIC_HEADERS)
 
 
 async def _static_asset(request: web.Request) -> web.StreamResponse:
@@ -207,7 +212,7 @@ async def _static_asset(request: web.Request) -> web.StreamResponse:
         return _json_error(404, "Not found")
     if not target.is_file():
         return _json_error(404, "Not found")
-    return web.FileResponse(target)
+    return web.FileResponse(target, headers=_STATIC_HEADERS)
 
 
 async def _get_state(_request: web.Request) -> web.Response:
@@ -268,6 +273,25 @@ async def _set_watercare(request: web.Request) -> web.Response:
     except Exception as error:
         return _map_error(error)
     return _result("Water care mode updated", state)
+
+
+async def _modify_watercare_schedule(request: web.Request) -> web.Response:
+    try:
+        command = parse_payload(WaterCareScheduleCommand, await _read_json(request))
+        state = await _require_manager().modify_watercare_schedule(
+            command.mode,
+            command.schedule_type,
+            int(command.number),
+            int(command.start_day),
+            int(command.stop_day),
+            int(command.start_hour),
+            int(command.start_minute),
+            int(command.stop_hour),
+            int(command.stop_minute),
+        )
+    except Exception as error:
+        return _map_error(error)
+    return _result("Water care schedule updated", state)
 
 
 async def _reset_all_reminders(_request: web.Request) -> web.Response:

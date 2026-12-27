@@ -180,6 +180,19 @@ class WaterCareCommand:
 
 
 @dataclass
+class WaterCareScheduleCommand:
+    mode: str
+    schedule_type: str
+    number: int
+    start_day: int
+    stop_day: int
+    start_hour: int
+    start_minute: int
+    stop_hour: int
+    stop_minute: int
+
+
+@dataclass
 class ReminderCommand:
     action: Literal["reset"] = "reset"
 

@@ -1,3 +1,5 @@
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 const state = {
   snapshot: null,
   socket: null,
@@ -5,6 +7,7 @@ const state = {
   pendingSetpoint: null,
   setpointTimer: null,
   registerQuery: "",
+  editingSchedule: null,
 };
 
 const els = {
@@ -165,17 +168,47 @@ function renderCare(snapshot) {
   if (care.filter_purge != null) filterBits.push(care.filter_purge ? "Purge running" : "Purge idle");
   els.filter.textContent = filterBits.join(" · ") || "Filter —";
 
-  els.schedules.replaceChildren();
-  (care.schedules || []).forEach((schedule) => {
-    const row = document.createElement("div");
-    row.className = "schedule";
-    const label = document.createElement("span");
-    label.textContent = `${schedule.mode} · ${schedule.schedule_type}`;
-    const when = document.createElement("strong");
-    when.textContent = `${pad(schedule.start_hour)}:${pad(schedule.start_minute)}–${pad(schedule.stop_hour)}:${pad(schedule.stop_minute)}`;
-    row.append(label, when);
-    els.schedules.append(row);
-  });
+  const schedules = care.schedules || [];
+  const keepEditor =
+    state.editingSchedule &&
+    els.schedules.querySelector(".schedule.editing") &&
+    schedules.some((schedule) => scheduleKey(schedule) === state.editingSchedule);
+  if (
+    state.editingSchedule &&
+    !schedules.some((schedule) => scheduleKey(schedule) === state.editingSchedule)
+  ) {
+    state.editingSchedule = null;
+  }
+
+  if (!keepEditor) {
+    els.schedules.replaceChildren();
+    schedules.forEach((schedule) => {
+      const key = scheduleKey(schedule);
+      if (state.editingSchedule === key) {
+        els.schedules.append(scheduleEditor(schedule));
+        return;
+      }
+      const row = document.createElement("div");
+      row.className = "schedule";
+      const copy = document.createElement("div");
+      copy.className = "schedule-copy";
+      const label = document.createElement("span");
+      label.textContent = `${schedule.mode} · ${titleCase(schedule.schedule_type)}`;
+      const when = document.createElement("strong");
+      when.textContent = `${formatDays(schedule)} · ${formatTime(schedule.start_hour, schedule.start_minute)}–${formatTime(schedule.stop_hour, schedule.stop_minute)}`;
+      copy.append(label, when);
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "button";
+      edit.textContent = "Edit";
+      edit.addEventListener("click", () => {
+        state.editingSchedule = key;
+        if (state.snapshot) renderCare(state.snapshot);
+      });
+      row.append(copy, edit);
+      els.schedules.append(row);
+    });
+  }
 
   els.reminders.replaceChildren();
   const reminders = snapshot.reminders || [];
@@ -284,6 +317,159 @@ function renderRegisters(registers) {
 
 function pad(value) {
   return String(value).padStart(2, "0");
+}
+
+function titleCase(value) {
+  const text = String(value || "").toLowerCase();
+  return text ? text[0].toUpperCase() + text.slice(1) : "";
+}
+
+function scheduleKey(schedule) {
+  return `${schedule.mode}|${schedule.schedule_type}|${schedule.number}`;
+}
+
+function formatTime(hour, minute) {
+  return `${pad(hour)}:${pad(minute)}`;
+}
+
+function formatDays(schedule) {
+  if (schedule.start_day === 0 && schedule.stop_day === 6) return "Everyday";
+  if (schedule.start_day === 1 && schedule.stop_day === 5) return "Weekdays";
+  if (schedule.start_day === 6 && schedule.stop_day === 0) return "Weekend";
+  if (schedule.start_day === schedule.stop_day) return DAYS[schedule.start_day] || "Day";
+  return `${DAYS[schedule.start_day] || "?"}–${DAYS[schedule.stop_day] || "?"}`;
+}
+
+function dayPreset(schedule) {
+  if (schedule.start_day === 0 && schedule.stop_day === 6) return "everyday";
+  if (schedule.start_day === 1 && schedule.stop_day === 5) return "weekday";
+  if (schedule.start_day === 6 && schedule.stop_day === 0) return "weekend";
+  return "custom";
+}
+
+function daysFromPreset(preset, startDay, stopDay) {
+  if (preset === "everyday") return [0, 6];
+  if (preset === "weekday") return [1, 5];
+  if (preset === "weekend") return [6, 0];
+  return [Number(startDay), Number(stopDay)];
+}
+
+function parseTime(value) {
+  const match = /^(\d{2}):(\d{2})$/.exec(value || "");
+  if (!match) throw new Error("Enter a start and stop time");
+  return [Number(match[1]), Number(match[2])];
+}
+
+function scheduleEditor(schedule) {
+  const form = document.createElement("form");
+  form.className = "schedule editing";
+  const title = document.createElement("strong");
+  title.textContent = `${schedule.mode} · ${titleCase(schedule.schedule_type)}`;
+
+  const days = document.createElement("label");
+  days.textContent = "Days";
+  const preset = document.createElement("select");
+  preset.name = "days";
+  [
+    ["everyday", "Everyday"],
+    ["weekday", "Weekdays"],
+    ["weekend", "Weekend"],
+    ["custom", "Custom"],
+  ].forEach(([value, text]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = text;
+    preset.append(option);
+  });
+  preset.value = dayPreset(schedule);
+  days.append(preset);
+
+  const custom = document.createElement("div");
+  custom.className = "schedule-custom";
+  const startDay = daySelect("start_day", schedule.start_day);
+  const stopDay = daySelect("stop_day", schedule.stop_day);
+  custom.append(startDay.wrap, stopDay.wrap);
+  custom.hidden = preset.value !== "custom";
+  preset.addEventListener("change", () => {
+    custom.hidden = preset.value !== "custom";
+  });
+
+  const start = timeField("Start", formatTime(schedule.start_hour, schedule.start_minute));
+  const stop = timeField("Stop", formatTime(schedule.stop_hour, schedule.stop_minute));
+
+  const actions = document.createElement("div");
+  actions.className = "schedule-actions";
+  const save = document.createElement("button");
+  save.type = "submit";
+  save.className = "button";
+  save.textContent = "Save";
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "button";
+  cancel.textContent = "Cancel";
+  cancel.addEventListener("click", () => {
+    state.editingSchedule = null;
+    if (state.snapshot) renderCare(state.snapshot);
+  });
+  actions.append(save, cancel);
+
+  form.append(title, days, custom, start.wrap, stop.wrap, actions);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    try {
+      const [startHour, startMinute] = parseTime(start.input.value);
+      const [stopHour, stopMinute] = parseTime(stop.input.value);
+      const [nextStartDay, nextStopDay] = daysFromPreset(
+        preset.value,
+        startDay.select.value,
+        stopDay.select.value
+      );
+      state.editingSchedule = null;
+      run(() =>
+        api("/api/watercare/schedule", {
+          mode: schedule.mode,
+          schedule_type: schedule.schedule_type,
+          number: schedule.number,
+          start_day: nextStartDay,
+          stop_day: nextStopDay,
+          start_hour: startHour,
+          start_minute: startMinute,
+          stop_hour: stopHour,
+          stop_minute: stopMinute,
+        })
+      );
+    } catch (error) {
+      showBanner(error.message);
+    }
+  });
+  return form;
+}
+
+function daySelect(name, value) {
+  const wrap = document.createElement("label");
+  wrap.textContent = name === "start_day" ? "From" : "To";
+  const select = document.createElement("select");
+  select.name = name;
+  DAYS.forEach((day, index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = day;
+    select.append(option);
+  });
+  select.value = String(value);
+  wrap.append(select);
+  return { wrap, select };
+}
+
+function timeField(label, value) {
+  const wrap = document.createElement("label");
+  wrap.textContent = label;
+  const input = document.createElement("input");
+  input.type = "time";
+  input.required = true;
+  input.value = value;
+  wrap.append(input);
+  return { wrap, input };
 }
 
 async function run(action) {

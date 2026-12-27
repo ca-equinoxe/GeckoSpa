@@ -1,7 +1,7 @@
 {
   "name": "GeckoSpa",
   "short_name": "GeckoSpa",
-  "description": "Local control for a Gecko in.touch 2 spa",
+  "description": "Unofficial local control for a Gecko in.touch 2 spa",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#071018",

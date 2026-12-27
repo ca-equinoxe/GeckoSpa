@@ -150,8 +150,9 @@ class Notifier:
 class SpaMonitor:
     """Watches SpaManager snapshots and raises the configured alerts."""
 
-    def __init__(self) -> None:
-        self.manager = SpaManager()
+    def __init__(self, manager: SpaManager | None = None) -> None:
+        self.manager = manager if manager is not None else SpaManager()
+        self._owns_manager = manager is None
         self.notifier = Notifier()
         self.alerts = AlertState()
         self.comms_timeout = _env_float("COMMS_TIMEOUT_SECONDS", DEFAULT_COMMS_TIMEOUT_SECONDS)
@@ -168,7 +169,16 @@ class SpaMonitor:
         self._load_alert_state()
 
     async def run(self) -> None:
-        await self.manager.start()
+        if self._owns_manager:
+            await self.manager.start()
+        try:
+            await self.watch()
+        finally:
+            if self._owns_manager:
+                await self.manager.stop()
+
+    async def watch(self) -> None:
+        """Poll the current spa session and raise alerts. Does not open a second connection."""
         logger.info(
             "Monitoring spa: comms timeout %.0fs, minimum temperature %.1f",
             self.comms_timeout,
@@ -178,15 +188,12 @@ class SpaMonitor:
             logger.info("Phone alerts publish through Pushover")
         if self.notifier.subscribe_url:
             logger.info("Phone alerts publish to %s", self.notifier.subscribe_url)
-        try:
-            while not self._stop.is_set():
-                await self._tick()
-                try:
-                    await asyncio.wait_for(self._stop.wait(), timeout=self.poll_seconds)
-                except TimeoutError:
-                    continue
-        finally:
-            await self.manager.stop()
+        while not self._stop.is_set():
+            await self._tick()
+            try:
+                await asyncio.wait_for(self._stop.wait(), timeout=self.poll_seconds)
+            except TimeoutError:
+                continue
 
     def stop(self) -> None:
         self._stop.set()

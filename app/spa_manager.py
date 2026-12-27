@@ -21,6 +21,10 @@ from geckolib import (
     GeckoSpaEvent,
     GeckoSpaState,
 )
+from geckolib.driver.protocol.watercare import (
+    GeckoWatercareSchedule,
+    GeckoWatercareScheduleType,
+)
 from geckolib.automation.light import GeckoLight
 
 from app.paths import data_dir
@@ -316,6 +320,68 @@ class SpaManager:
         await care.async_set_mode(resolved)
         self._schedule_notify()
         return self.snapshot()
+
+    async def modify_watercare_schedule(
+        self,
+        mode: str,
+        schedule_type: str,
+        number: int,
+        start_day: int,
+        stop_day: int,
+        start_hour: int,
+        start_minute: int,
+        stop_hour: int,
+        stop_minute: int,
+    ) -> SpaSnapshot:
+        facade = self._require_facade()
+        care = facade.water_care
+        if not care.is_available:
+            raise SpaCommandError("This spa pack does not expose water care")
+        resolved = self._resolve_watercare(mode, list(care.modes))
+        kind = self._resolve_schedule_type(schedule_type)
+        current = next(
+            (
+                schedule
+                for schedule in care.schedules
+                if schedule.mode == list(care.modes).index(resolved)
+                and schedule.schedule_type == kind
+                and schedule.number == number
+            ),
+            None,
+        )
+        if current is None:
+            raise SpaCommandError(
+                f"No {kind.name.lower()} schedule {number} exists for {resolved}"
+            )
+        try:
+            updated = GeckoWatercareSchedule(
+                current.mode,
+                current.schedule_type,
+                current.number,
+                int(start_day),
+                int(stop_day),
+                int(start_hour),
+                int(start_minute),
+                int(stop_hour),
+                int(stop_minute),
+            )
+        except (TypeError, ValueError) as error:
+            raise SpaCommandError(str(error)) from error
+        modified = await care.async_modify_schedule(updated)
+        if not modified:
+            raise SpaCommandError("The spa did not accept the schedule change")
+        self._schedule_notify()
+        return self.snapshot()
+
+    def _resolve_schedule_type(self, schedule_type: str) -> GeckoWatercareScheduleType:
+        cleaned = schedule_type.strip().upper()
+        try:
+            return GeckoWatercareScheduleType[cleaned]
+        except KeyError as error:
+            available = ", ".join(item.name for item in GeckoWatercareScheduleType)
+            raise SpaCommandError(
+                f"Schedule type {schedule_type} is not supported. Available: {available}"
+            ) from error
 
     async def reset_reminder(self, reminder_id: str) -> SpaSnapshot:
         return await self._reset_reminders([reminder_id])

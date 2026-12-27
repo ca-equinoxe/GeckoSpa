@@ -39,8 +39,8 @@ This project can produce a Play-ready Android App Bundle. Publishing still needs
 Suggested listing text:
 
 - Title: GeckoSpa
-- Short description: Local control for a Gecko in.touch 2 spa
-- Full description: Control water temperature, pumps, lights, water care, and maintenance reminders for a Gecko Alliance in.touch 2 spa. The phone talks to the spa on your Wi-Fi network. No cloud account is required. This app can control high-voltage spa equipment. Use is at the operator's own risk.
+- Short description: Unofficial local control for a Gecko in.touch 2 spa
+- Full description: Unofficial local controller for a Gecko Alliance in.touch 2 spa. Control water temperature, pumps, lights, water care, and maintenance reminders. The phone talks to the spa on your Wi-Fi network. No cloud account is required. This app is not affiliated with, endorsed by, or sponsored by Gecko Alliance. Gecko, Gecko Alliance, and in.touch are trademarks of their respective owners. Spa communication uses geckolib by Gazoodle, licensed under GPLv3. Source code: https://github.com/ca-equinoxe/GeckoSpa. This app can control high-voltage spa equipment. Use is at the operator's own risk. The operator is entirely responsible for network security. No assurance of secure operation is express or implied.
 
 Package name: `org.geckospa.controller`
 
@@ -53,3 +53,5 @@ The Android app can control high-voltage spa equipment, including pumps, heaters
 The operator is entirely responsible for network security, including the Wi-Fi network, phone, and who can reach the spa or the app. The authors are not responsible for network security. No assurance of secure operation is express or implied.
 
 The app must not be installed or used unless the operator has read [DISCLAIMER.md](DISCLAIMER.md) and accepts every term in it. If the operator does not accept the disclaimer, the operator must not install or use the app.
+
+The in-app page credits geckolib by Gazoodle, states that the app is unofficial, and points to the GPLv3 source at https://github.com/ca-equinoxe/GeckoSpa.

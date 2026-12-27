@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
@@ -18,8 +20,10 @@ from app.models import (
     SpaSnapshot,
     TemperatureCommand,
     WaterCareCommand,
+    WaterCareScheduleCommand,
     parse_payload,
 )
+from app.monitor import SpaMonitor
 from app.paths import static_dir
 from app.spa_manager import SpaCommandError, SpaManager, SpaUnavailable
 
@@ -27,6 +31,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logger = logging.getLogger("geckospa")
 
 STATIC_DIR = static_dir()
+STATIC_HEADERS = {"Cache-Control": "no-cache"}
 manager = SpaManager()
 
 
@@ -61,14 +66,32 @@ class ConnectionHub:
 hub = ConnectionHub()
 
 
+def _monitor_enabled() -> bool:
+    return os.getenv("GECKOSPA_MONITOR", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     manager.add_listener(hub.broadcast)
     await manager.start()
     logger.info("Spa manager started")
+    monitor: SpaMonitor | None = None
+    monitor_task: asyncio.Task[None] | None = None
+    if _monitor_enabled():
+        monitor = SpaMonitor(manager)
+        monitor_task = asyncio.create_task(monitor.watch(), name="spa-monitor")
+        logger.info("Spa monitor started")
     try:
         yield
     finally:
+        if monitor is not None:
+            monitor.stop()
+        if monitor_task is not None:
+            monitor_task.cancel()
+            try:
+                await monitor_task
+            except asyncio.CancelledError:
+                pass
         manager.remove_listener(hub.broadcast)
         await manager.stop()
         logger.info("Spa manager stopped")
@@ -107,17 +130,25 @@ def _command_result(detail: str, state: SpaSnapshot) -> dict[str, Any]:
 
 @app.get("/")
 async def index() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(STATIC_DIR / "index.html", headers=STATIC_HEADERS)
 
 
 @app.get("/manifest.json")
 async def manifest() -> FileResponse:
-    return FileResponse(STATIC_DIR / "manifest.json", media_type="application/manifest+json")
+    return FileResponse(
+        STATIC_DIR / "manifest.json",
+        media_type="application/manifest+json",
+        headers=STATIC_HEADERS,
+    )
 
 
 @app.get("/sw.js")
 async def service_worker() -> FileResponse:
-    return FileResponse(STATIC_DIR / "sw.js", media_type="application/javascript")
+    return FileResponse(
+        STATIC_DIR / "sw.js",
+        media_type="application/javascript",
+        headers=STATIC_HEADERS,
+    )
 
 
 @app.get("/static/{asset_path:path}")
@@ -127,7 +158,7 @@ async def static_asset(asset_path: str) -> FileResponse:
         raise HTTPException(status_code=404, detail="Not found")
     if not target.is_file():
         raise HTTPException(status_code=404, detail="Not found")
-    return FileResponse(target)
+    return FileResponse(target, headers=STATIC_HEADERS)
 
 
 @app.get("/api/state")
@@ -192,6 +223,26 @@ async def set_watercare(request: Request) -> dict[str, Any]:
     except Exception as error:
         raise _http_error(error) from error
     return _command_result("Water care mode updated", state)
+
+
+@app.post("/api/watercare/schedule")
+async def modify_watercare_schedule(request: Request) -> dict[str, Any]:
+    try:
+        command = parse_payload(WaterCareScheduleCommand, await _json_body(request))
+        state = await manager.modify_watercare_schedule(
+            command.mode,
+            command.schedule_type,
+            int(command.number),
+            int(command.start_day),
+            int(command.stop_day),
+            int(command.start_hour),
+            int(command.start_minute),
+            int(command.stop_hour),
+            int(command.stop_minute),
+        )
+    except Exception as error:
+        raise _http_error(error) from error
+    return _command_result("Water care schedule updated", state)
 
 
 @app.post("/api/reminders/reset-all")
