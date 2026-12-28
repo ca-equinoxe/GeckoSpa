@@ -6,6 +6,20 @@ Gecko Alliance lists January 2028 as the end of remote-control access for in.tou
 
 Do not install or use GeckoSpa unless you accept the [disclaimer](DISCLAIMER.md). If you do not accept those terms, you must not use this software.
 
+## Screenshots
+
+These images are from a live spa. The address badge uses the same example IP and MAC as the discovery notes below.
+
+![Control page](docs/screenshots/control.png)
+
+![Water care](docs/screenshots/water-care.png)
+
+![Settings page](docs/screenshots/settings.png)
+
+![Control page on a phone](docs/screenshots/control-phone.png)
+
+![Settings page on a phone](docs/screenshots/settings-phone.png)
+
 ## Run
 
 ```bash
